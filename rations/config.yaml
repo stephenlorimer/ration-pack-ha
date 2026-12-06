@@ -1,5 +1,5 @@
 name: Ration Pack
-version: "1.1.0"
+version: "1.1.1"
 slug: rations
 description: Family emergency ration pack – stock, best before dates, rotation reminders, photo scanning and WhatsApp alerts
 url: https://homeassistant.local
