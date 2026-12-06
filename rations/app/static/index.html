@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d3557">
+<title>Ration Pack</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#fff; --ink:#1b2430; --muted:#6b7684; --line:#e3e7ed;
+    --brand:#1d3557; --brand2:#2a6f97;
+    --red:#c0392b; --redbg:#fdecea; --amber:#b9770e; --amberbg:#fef5e7;
+    --blue:#2471a3; --bluebg:#eaf2f8; --green:#1e8449; --greenbg:#e9f7ef; --grey:#7f8c8d; --greybg:#f2f3f4;
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#11161d; --card:#1a212b; --ink:#e8edf3; --muted:#9aa5b1; --line:#2a3340;
+      --redbg:#3b1d1a; --amberbg:#3a2d12; --bluebg:#15283a; --greenbg:#15301f; --greybg:#242b35; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  header{background:var(--brand);color:#fff;padding:14px 16px 10px}
+  header h1{margin:0;font-size:19px;font-weight:650;letter-spacing:.2px}
+  header .sub{opacity:.8;font-size:12.5px;margin-top:2px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+  .chip{flex:0 0 auto;background:rgba(255,255,255,.13);border-radius:999px;padding:5px 11px;font-size:13px;white-space:nowrap}
+  .chip b{font-weight:700}
+  .chip.alert{background:#e74c3c}
+  .chip.warn{background:#d68910}
+  nav{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}
+  nav button{flex:1;border:0;background:none;padding:11px 4px;font:inherit;font-size:13.5px;color:var(--muted);border-bottom:3px solid transparent}
+  nav button.on{color:var(--brand2);border-bottom-color:var(--brand2);font-weight:600}
+  main{padding:12px 12px 90px;max-width:760px;margin:0 auto}
+  .card{background:var(--card);border-radius:var(--radius);border:1px solid var(--line);padding:12px 14px;margin-bottom:10px}
+  .row{display:flex;align-items:center;gap:10px}
+  .grow{flex:1;min-width:0}
+  .name{font-weight:600;font-size:15px}
+  .meta{color:var(--muted);font-size:12.5px}
+  .qty{min-width:44px;text-align:center;font-weight:700;font-size:17px;background:var(--greybg);border-radius:10px;padding:6px 4px}
+  .qty small{display:block;font-size:10px;font-weight:500;color:var(--muted)}
+  .badge{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px;margin-top:4px}
+  .s-DISCARD{color:var(--red);background:var(--redbg)} .s-USE_NOW{color:var(--red);background:var(--redbg)}
+  .s-ROTATE{color:var(--amber);background:var(--amberbg)} .s-SOON{color:var(--blue);background:var(--bluebg)}
+  .s-OK{color:var(--green);background:var(--greenbg)} .s-CHECK{color:var(--grey);background:var(--greybg)}
+  .bar-DISCARD,.bar-USE_NOW{border-left:5px solid var(--red)} .bar-ROTATE{border-left:5px solid var(--amber)}
+  .bar-SOON{border-left:5px solid var(--blue)} .bar-OK{border-left:5px solid var(--green)} .bar-CHECK{border-left:5px solid var(--grey)}
+  .dates{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+  .dates div{background:var(--greybg);border-radius:9px;padding:6px 8px}
+  .dates span{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+  .dates b{font-size:13px}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 13px;font:inherit;font-size:14px;cursor:pointer}
+  .btn.primary{background:var(--brand2);border-color:var(--brand2);color:#fff;font-weight:600}
+  .btn.danger{color:var(--red);border-color:var(--red)}
+  .btn.block{width:100%;padding:12px}
+  .btn:disabled{opacity:.5}
+  .toolbar{display:flex;gap:8px;margin-bottom:10px}
+  input,select,textarea{width:100%;font:inherit;padding:10px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+  label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  h2{font-size:15px;margin:16px 4px 8px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+  .empty{color:var(--muted);text-align:center;padding:30px 10px}
+  .shot{display:flex;gap:10px}
+  .shot label.pick{flex:1;margin:0;border:2px dashed var(--line);border-radius:var(--radius);padding:18px 8px;text-align:center;color:var(--ink);cursor:pointer;background:var(--card)}
+  .shot label.pick.done{border-style:solid;border-color:var(--green)}
+  .shot img{width:100%;max-height:140px;object-fit:cover;border-radius:10px;margin-top:6px;display:none}
+  .shot input{display:none}
+  .note{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .warnbox{background:var(--amberbg);color:var(--amber);border-radius:10px;padding:9px 11px;font-size:13px;margin-top:10px}
+  .okbox{background:var(--greenbg);color:var(--green);border-radius:10px;padding:9px 11px;font-size:13px;margin-top:10px}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20;max-width:90vw}
+  #toast.on{opacity:.95}
+  dialog{border:0;border-radius:var(--radius);padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink)}
+  dialog::backdrop{background:rgba(0,0,0,.45)}
+  dialog .inner{padding:16px}
+  .spinner{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  table.hist{width:100%;border-collapse:collapse;font-size:13px}
+  table.hist td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
+  /* compact dashboard mode: ?view=dash (for HA webpage card) */
+  body.dash header,body.dash nav,body.dash .toolbar{display:none}
+  body.dash main{padding:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ration Pack</h1>
+  <div class="sub" id="sub">Loading…</div>
+  <div class="chips" id="chips"></div>
+</header>
+<nav id="tabs">
+  <button data-t="rotate" class="on">Rotate</button>
+  <button data-t="stock">Stock</button>
+  <button data-t="add">Add</button>
+  <button data-t="shop">Shop</button>
+  <button data-t="settings">More</button>
+</nav>
+<main id="main"></main>
+
+<dialog id="dlg"><div class="inner" id="dlgBody"></div></dialog>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const api = (p, opt={}) => fetch('api/' + p, opt).then(async r => {
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok && !j.name) throw new Error(j.error || r.statusText);
+  return j;
+});
+const jsonOpt = (method, body) => ({method, headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uk = iso => { if(!iso) return '—'; const d = new Date(iso + 'T00:00:00'); return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); };
+const STATUS_LABEL = {DISCARD:'Discard', USE_NOW:'Use now', ROTATE:'Rotate now', SOON:'Due soon', OK:'OK', CHECK:'Add date'};
+let META = {}, STOCK = [], TAB = 'rotate', FILTER = {q:'', cat:''};
+
+function toast(msg, ms=2600){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'), ms); }
+
+async function refresh(){
+  [META, STOCK] = await Promise.all([api('meta'), api('stock')]);
+  const s = await api('summary');
+  $('#sub').textContent = `${s.lines} lines · ${s.units} units · today ${uk(META.today)}`;
+  const chips = [];
+  if (s.action_count) chips.push(`<span class="chip alert"><b>${s.action_count}</b> rotate now</span>`);
+  if (s.soon_count) chips.push(`<span class="chip warn"><b>${s.soon_count}</b> due ≤${META.warn_days}d</span>`);
+  if (s.next_rotation) chips.push(`<span class="chip">Next: <b>${esc(s.next_item)}</b> · ${uk(s.next_rotation)}</span>`);
+  chips.push(`<span class="chip">Water <b>${s.water_litres} L</b></span>`);
+  if (s.check_count) chips.push(`<span class="chip">${s.check_count} need a date</span>`);
+  $('#chips').innerHTML = chips.join('');
+  render();
+}
+
+function card(r, opts={}){
+  const unit = r.units_in_pack > 1 ? `${r.units_in_pack} per pack` : '';
+  return `<div class="card bar-${r.status}" data-id="${r.id}">
+    <div class="row">
+      <div class="grow">
+        <div class="name">${esc(r.name)}</div>
+        <div class="meta">${esc([r.pack_size, r.category].filter(Boolean).join(' · '))}</div>
+        <span class="badge s-${r.status}">${STATUS_LABEL[r.status]}${r.status==='SOON'?` · ${r.days_to_rotate} days`:''}</span>
+      </div>
+      <div class="qty">${r.qty}<small>${r.litres_per_unit ? (r.qty*r.litres_per_unit)+' L' : 'qty'}</small></div>
+    </div>
+    <div class="dates">
+      <div><span>${r.date_type==='use by'?'Use by':'Best before'}</span><b>${uk(r.bbe)}</b></div>
+      <div><span>Rotate by</span><b>${uk(r.rotate_by)}</b></div>
+      <div><span>Worst case</span><b>${uk(r.worst_case)}</b></div>
+    </div>
+    ${opts.actions!==false ? `<div class="actions">
+      <button class="btn" data-a="use1">Used 1</button>
+      ${r.qty>1?`<button class="btn" data-a="useN">Used…</button>`:''}
+      <button class="btn ${['DISCARD','USE_NOW','ROTATE'].includes(r.status)?'primary':''}" data-a="clear">Remove all</button>
+      <button class="btn" data-a="edit">Edit</button>
+    </div>`:''}
+  </div>`;
+}
+
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t===TAB));
+  const m = $('#main');
+  if (TAB==='rotate'){
+    const act = STOCK.filter(r => ['DISCARD','USE_NOW','ROTATE'].includes(r.status));
+    const soon = STOCK.filter(r => r.status==='SOON');
+    const chk = STOCK.filter(r => r.status==='CHECK');
+    m.innerHTML = (act.length ? `<h2>Rotate now – use in house &amp; replace</h2>${act.map(r=>card(r)).join('')}` : `<div class="okbox">Nothing needs rotating today.</div>`)
+      + (soon.length ? `<h2>Due in the next ${META.warn_days} days</h2>${soon.map(r=>card(r)).join('')}` : '')
+      + (chk.length ? `<h2>Needs a best before date</h2>${chk.map(r=>card(r)).join('')}` : '')
+      + `<button class="btn block" id="sendRem" style="margin-top:8px">Send reminder now</button>`;
+    $('#sendRem').onclick = testNotify;
+  }
+  if (TAB==='stock'){
+    const cats = [...new Set(STOCK.map(r=>r.category).filter(Boolean))].sort();
+    const rows = STOCK.filter(r => (!FILTER.cat || r.category===FILTER.cat) &&
+      (!FILTER.q || (r.name+' '+(r.barcode||'')).toLowerCase().includes(FILTER.q.toLowerCase())));
+    m.innerHTML = `<div class="toolbar">
+        <input id="q" placeholder="Search name or barcode" value="${esc(FILTER.q)}">
+        <select id="cat" style="max-width:42%"><option value="">All categories</option>${cats.map(c=>`<option ${c===FILTER.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
+      </div>` + (rows.length ? rows.map(r=>card(r)).join('') : `<div class="empty">No stock matches.</div>`);
+    $('#q').oninput = e => { FILTER.q = e.target.value; const p=e.target.selectionStart; render(); const q=$('#q'); q.focus(); q.setSelectionRange(p,p); };
+    $('#cat').onchange = e => { FILTER.cat = e.target.value; render(); };
+  }
+  if (TAB==='add') renderAdd();
+  if (TAB==='shop') renderShop();
+  if (TAB==='settings') renderSettings();
+}
+
+/* ---------- stock actions ---------- */
+$('#main').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a]'); if(!b) return;
+  const id = b.closest('[data-id]').dataset.id; const r = STOCK.find(x=>x.id===id);
+  try{
+    if (b.dataset.a==='use1'){ await api(`stock/${id}/consume`, jsonOpt('POST',{qty:1, reason:'used'})); toast(`Used 1 × ${r.name}`); }
+    if (b.dataset.a==='useN'){ const n = prompt(`How many ${r.name} used? (in stock: ${r.qty})`, '1'); if(!n) return;
+      await api(`stock/${id}/consume`, jsonOpt('POST',{qty:parseInt(n,10), reason:'used'})); toast(`Used ${n} × ${r.name}`); }
+    if (b.dataset.a==='clear'){ if(!confirm(`Remove all ${r.qty} × ${r.name} from the pack?`)) return;
+      const reason = ['DISCARD'].includes(r.status) ? 'discarded' : 'rotated out';
+      await api(`stock/${id}/consume`, jsonOpt('POST',{qty:r.qty, reason})); toast(`Removed ${r.name} – add it to the shopping list`); }
+    if (b.dataset.a==='edit'){ return openEditor(r); }
+    await refresh();
+  }catch(err){ toast(err.message); }
+});
+
+function formHtml(d){
+  const rules = Object.entries(META.shelf_rules).map(([k,v])=>`<option value="${k}" ${k===d.shelf_rule?'selected':''}>${esc(v.label)}</option>`).join('');
+  const cats = META.categories.map(c=>`<option ${c===d.category?'selected':''}>${esc(c)}</option>`).join('');
+  return `
+    <label>Product name</label><input name="name" value="${esc(d.name)}" required>
+    <div class="grid2">
+      <div><label>Barcode</label><input name="barcode" inputmode="numeric" value="${esc(d.barcode)}"></div>
+      <div><label>Pack size</label><input name="pack_size" value="${esc(d.pack_size)}"></div>
+    </div>
+    <div class="grid2">
+      <div><label>Quantity (units)</label><input name="qty" type="number" min="0" value="${esc(d.qty ?? 1)}"></div>
+      <div><label>Units per pack</label><input name="units_in_pack" type="number" min="1" value="${esc(d.units_in_pack ?? 1)}"></div>
+    </div>
+    <div class="grid2">
+      <div><label>Date on pack</label><input name="bbe" type="date" value="${esc(d.bbe || d.date_iso || '')}"></div>
+      <div><label>Date type</label><select name="date_type">
+        <option ${d.date_type!=='use by'?'selected':''}>best before</option><option ${d.date_type==='use by'?'selected':''}>use by</option></select></div>
+    </div>
+    <label>Category</label><select name="category">${cats}</select>
+    <label>Shelf-life rule (sets rotation lead and worst-case allowance)</label><select name="shelf_rule">${rules}</select>
+    <div class="grid2">
+      <div><label>Rotate (months before date)</label><input name="lead_months" type="number" min="0" value="${esc(d.lead_months ?? '')}"></div>
+      <div><label>Worst case (+ months)</label><input name="ext_months" type="number" min="0" value="${esc(d.ext_months ?? '')}"></div>
+    </div>
+    <label>Notes</label><input name="notes" value="${esc(d.notes)}">
+    <input type="hidden" name="bbe_text" value="${esc(d.bbe_text || d.date_text || '')}">
+    <input type="hidden" name="litres_per_unit" value="${esc(d.litres_per_unit || '')}">`;
+}
+function readForm(root){
+  const o = {}; root.querySelectorAll('[name]').forEach(el => o[el.name] = el.value);
+  ['qty','units_in_pack','lead_months','ext_months'].forEach(k => { if(o[k]!=='' ) o[k]=parseInt(o[k],10); else delete o[k]; });
+  if (o.litres_per_unit==='') delete o.litres_per_unit; else o.litres_per_unit = parseFloat(o.litres_per_unit);
+  if (o.date_type==='use by') { o.shelf_rule='use_by'; o.ext_months=0; }
+  return o;
+}
+function wireRule(root){
+  const sel = root.querySelector('[name=shelf_rule]');
+  sel.onchange = () => { const r = META.shelf_rules[sel.value]; root.querySelector('[name=lead_months]').value=r.lead; root.querySelector('[name=ext_months]').value=r.ext; };
+}
+
+function openEditor(r){
+  $('#dlgBody').innerHTML = `<h3 style="margin:0 0 4px">Edit stock line</h3><form id="ef">${formHtml(r)}</form>
+    <div class="actions" style="justify-content:space-between">
+      <button class="btn danger" id="del">Delete line</button>
+      <span><button class="btn" id="cancel">Cancel</button> <button class="btn primary" id="save">Save</button></span>
+    </div>`;
+  const f = $('#ef'); wireRule(f);
+  $('#cancel').onclick = () => $('#dlg').close();
+  $('#del').onclick = async () => { if(!confirm('Delete this stock line completely?')) return; await api('stock/'+r.id,{method:'DELETE'}); $('#dlg').close(); toast('Deleted'); refresh(); };
+  $('#save').onclick = async () => { await api('stock/'+r.id, jsonOpt('PUT', readForm(f))); $('#dlg').close(); toast('Saved'); refresh(); };
+  $('#dlg').showModal();
+}
+
+/* ---------- add via photos ---------- */
+const SHOTS = {product:null, date:null}; let DETECTED = '';
+function renderAdd(){
+  $('#main').innerHTML = `
+    <div class="card">
+      <div class="name">Scan new stock</div>
+      <div class="note">Take two photos, as you did for the spreadsheet: 1) the product and its barcode, 2) the best before / use by date. ${META.vision ? '' : '<br><b>Photo recognition is off</b> – add an Anthropic API key in the add-on Configuration tab. Barcodes are still read on the phone and you can type the rest.'}</div>
+      <div class="shot" style="margin-top:12px">
+        <div style="flex:1"><label class="pick ${SHOTS.product?'done':''}" for="p1">📷 1. Product &amp; barcode</label><input id="p1" type="file" accept="image/*" capture="environment"><img id="i1"></div>
+        <div style="flex:1"><label class="pick ${SHOTS.date?'done':''}" for="p2">📅 2. Date</label><input id="p2" type="file" accept="image/*" capture="environment"><img id="i2"></div>
+      </div>
+      <div id="bc" class="note"></div>
+      <button class="btn primary block" id="rec" style="margin-top:12px" ${SHOTS.product||SHOTS.date?'':'disabled'}>Read photos</button>
+      <button class="btn block" id="manual" style="margin-top:8px">Enter manually instead</button>
+    </div>
+    <div id="addForm"></div>`;
+  ['product','date'].forEach((k,i) => { if (SHOTS[k]) { const im=$('#i'+(i+1)); im.src=URL.createObjectURL(SHOTS[k]); im.style.display='block'; } });
+  if (DETECTED) $('#bc').textContent = 'Barcode read on phone: ' + DETECTED;
+  $('#p1').onchange = e => takeShot(e, 'product');
+  $('#p2').onchange = e => takeShot(e, 'date');
+  $('#rec').onclick = recognise;
+  $('#manual').onclick = () => showAddForm({qty:1, units_in_pack:1, shelf_rule:'low_acid_tin', category:'Tinned Proteins & Beans', lead_months:3, ext_months:24});
+}
+async function shrink(file, max=1600){
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(1, max/Math.max(bmp.width,bmp.height));
+  const c = document.createElement('canvas'); c.width=Math.round(bmp.width*s); c.height=Math.round(bmp.height*s);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return new Promise(res => c.toBlob(b => res(b), 'image/jpeg', 0.85));
+}
+async function takeShot(e, kind){
+  const f = e.target.files[0]; if(!f) return;
+  SHOTS[kind] = await shrink(f);
+  if ('BarcodeDetector' in window && !DETECTED){
+    try{ const det = new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']});
+      const codes = await det.detect(await createImageBitmap(f)); if (codes.length) DETECTED = codes[0].rawValue; }catch(_){}
+  }
+  renderAdd();
+}
+async function recognise(){
+  const b = $('#rec'); b.disabled = true; b.innerHTML = '<span class="spinner"></span>Reading photos…';
+  const fd = new FormData();
+  if (SHOTS.product) fd.append('photos', SHOTS.product, 'product.jpg');
+  if (SHOTS.date) fd.append('photos', SHOTS.date, 'date.jpg');
+  fd.append('barcode', DETECTED);
+  try{
+    const r = await fetch('api/recognise', {method:'POST', body:fd}).then(x=>x.json());
+    showAddForm({qty: r.units_in_pack || 1, ...r, bbe: r.date_iso || r.bbe});
+  }catch(err){ toast(err.message); }
+  b.disabled=false; b.textContent='Read photos';
+}
+function showAddForm(d){
+  const msgs = [];
+  if (d.error) msgs.push(`<div class="warnbox">${esc(d.error)}</div>`);
+  if (d.warning) msgs.push(`<div class="warnbox">${esc(d.warning)}</div>`);
+  if (d.matched==='stock') msgs.push(`<div class="okbox">Barcode matches an item already in the pack – details copied from it.</div>`);
+  if (d.date_confidence && d.date_confidence!=='high') msgs.push(`<div class="warnbox">Date read with ${esc(d.date_confidence)} confidence (“${esc(d.date_text)}”) – please check it.</div>`);
+  if (d.notes) msgs.push(`<div class="note">${esc(d.notes)}</div>`);
+  if (d.date_type==='use by') msgs.push(`<div class="warnbox">This is a <b>use by</b> date – a safety date. No worst-case extension is applied.</div>`);
+  $('#addForm').innerHTML = `<div class="card"><div class="name">Check and save</div>${msgs.join('')}<form id="af">${formHtml(d)}</form>
+    <button class="btn primary block" id="saveNew" style="margin-top:12px">Add to ration pack</button></div>`;
+  const f = $('#af'); wireRule(f);
+  $('#saveNew').onclick = async () => {
+    const o = readForm(f); if (!o.name) return toast('Add a product name');
+    await api('stock', jsonOpt('POST', o));
+    SHOTS.product = SHOTS.date = null; DETECTED = '';
+    toast(`Added ${o.qty} × ${o.name}`); await refresh(); TAB='add'; render();
+  };
+  f.scrollIntoView({behavior:'smooth'});
+}
+
+/* ---------- shopping ---------- */
+async function renderShop(){
+  const list = await api('shopping');
+  const text = list.map(i => `• ${i.name}${i.pack_size?' ('+i.pack_size+')':''} ×${i.qty}${i.barcode?' – '+i.barcode:''}`).join('\n');
+  $('#main').innerHTML = `<h2>Replacements needed (rotate now or within ${META.warn_days} days)</h2>` +
+    (list.length ? list.map(i => `<div class="card bar-${i.status}"><div class="row"><div class="grow"><div class="name">${esc(i.name)}</div>
+      <div class="meta">${esc([i.pack_size, i.barcode, 'rotate by '+uk(i.rotate_by)].filter(Boolean).join(' · '))}</div></div><div class="qty">${i.qty}<small>buy</small></div></div></div>`).join('')
+      + `<button class="btn primary block" id="copy">Copy shopping list</button>`
+      : `<div class="empty">Nothing to buy yet.</div>`);
+  if (list.length) $('#copy').onclick = async () => { try{ await navigator.clipboard.writeText('Ration pack shopping list\n'+text); toast('Copied'); }catch(_){ prompt('Copy this list:', text); } };
+}
+
+/* ---------- settings ---------- */
+async function renderSettings(){
+  const hist = await api('history');
+  $('#main').innerHTML = `
+    <div class="card"><div class="name">Reminders</div>
+      <div class="note">WhatsApp (via Home Assistant): <b>${esc(META.whatsapp || 'no recipients set')}</b> · HA notify: <b>${esc(META.ha_notify || 'not set')}</b> · Photo recognition: <b>${META.vision?'on':'off'}</b></div>
+      <div class="note">Change these in Settings → Add-ons → Ration Pack → Configuration.</div>
+      <div class="actions"><button class="btn primary" id="test">Send test reminder</button><button class="btn" id="push">Update HA sensors</button></div>
+      <div id="testOut"></div></div>
+    <div class="card"><div class="name">Recent activity</div>
+      ${hist.length ? `<table class="hist">${hist.slice(0,40).map(h=>`<tr><td>${esc(h.ts.replace('T',' ').slice(0,16))}</td><td>${esc(h.action)}</td><td>${esc(h.name)}${h.qty?' ×'+h.qty:''}</td></tr>`).join('')}</table>` : '<div class="note">No changes yet.</div>'}
+    </div>`;
+  $('#test').onclick = testNotify;
+  $('#push').onclick = async () => { const r = await api('ha/push',{method:'POST'}); toast(r.ok?'Sensors updated':'Not running inside Home Assistant'); };
+}
+async function testNotify(){
+  toast('Sending…');
+  const r = await api('notify/test',{method:'POST'});
+  toast(r.message, 5000);
+  const out = $('#testOut'); if (out) out.innerHTML = `<div class="${r.ok?'okbox':'warnbox'}">${esc(r.message)}</div><pre class="note" style="white-space:pre-wrap">${esc(r.preview)}</pre>`;
+}
+
+/* ---------- boot ---------- */
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { TAB=b.dataset.t; render(); window.scrollTo(0,0); });
+const params = new URLSearchParams(location.search);
+if (params.get('view')==='dash') document.body.classList.add('dash');
+if (params.get('tab')) TAB = params.get('tab');
+refresh().catch(e => { $('#main').innerHTML = `<div class="warnbox">Could not load stock: ${esc(e.message)}</div>`; });
+setInterval(() => { if (!$('#dlg').open && TAB!=='add') refresh(); }, 5*60*1000);
+</script>
+</body>
+</html>
