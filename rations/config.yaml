@@ -1,0 +1,42 @@
+name: Ration Pack
+version: "1.1.0"
+slug: rations
+description: Family emergency ration pack – stock, best before dates, rotation reminders, photo scanning and WhatsApp alerts
+url: https://homeassistant.local
+arch:
+  - amd64
+  - aarch64
+init: false
+startup: application
+boot: auto
+ingress: true
+ingress_port: 8099
+panel_icon: mdi:food-variant
+panel_title: Ration Pack
+homeassistant_api: true
+ports:
+  8099/tcp: null
+ports_description:
+  8099/tcp: Direct web access (optional – leave blank to use Home Assistant sidebar only)
+options:
+  anthropic_api_key: ""
+  vision_model: claude-sonnet-5-5
+  whatsapp_targets:
+    - ""
+  whatsapp_account: ""
+  ha_notify_service: ""
+  reminder_time: "08:00"
+  reminder_frequency: weekly
+  reminder_weekday: mon
+  warn_days_ahead: 30
+schema:
+  anthropic_api_key: password?
+  vision_model: str
+  whatsapp_targets:
+    - str
+  whatsapp_account: str?
+  ha_notify_service: str?
+  reminder_time: match(^([01]\d|2[0-3]):[0-5]\d$)
+  reminder_frequency: list(daily|weekly|off)
+  reminder_weekday: list(mon|tue|wed|thu|fri|sat|sun)
+  warn_days_ahead: int(1,365)
